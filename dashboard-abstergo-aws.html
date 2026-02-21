@@ -1,0 +1,904 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard AWS — Abstergo Industries</title>
+    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600;700;800&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --aws-orange: #FF9900;
+            --aws-orange-light: #FFB84D;
+            --aws-dark: #0F1B2D;
+            --aws-navy: #16243A;
+            --aws-card: #1A2E4A;
+            --aws-card-hover: #213759;
+            --text-primary: #F0F4F8;
+            --text-secondary: #8FA3BF;
+            --s3-color: #3ECF8E;
+            --ec2-color: #FF9900;
+            --rds-color: #527FFF;
+            --green-accent: #34D399;
+            --red-accent: #F87171;
+            --shadow-lg: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--aws-dark);
+            color: var(--text-primary);
+            overflow-x: hidden;
+        }
+
+        /* Background pattern */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(ellipse at 20% 50%, rgba(255,153,0,0.06) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 20%, rgba(82,127,255,0.05) 0%, transparent 50%),
+                radial-gradient(ellipse at 50% 80%, rgba(62,207,142,0.04) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 24px;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* ============ HEADER ============ */
+        header {
+            padding: 40px 0 20px;
+            text-align: center;
+            position: relative;
+        }
+
+        .header-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255,153,0,0.1);
+            border: 1px solid rgba(255,153,0,0.25);
+            padding: 8px 20px;
+            border-radius: 50px;
+            font-size: 0.8rem;
+            color: var(--aws-orange);
+            font-weight: 600;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            margin-bottom: 24px;
+            animation: fadeDown 0.6s ease-out;
+        }
+
+        .header-badge::before {
+            content: '☁';
+            font-size: 1rem;
+        }
+
+        header h1 {
+            font-family: 'Sora', sans-serif;
+            font-size: clamp(2rem, 5vw, 3.2rem);
+            font-weight: 800;
+            line-height: 1.1;
+            margin-bottom: 12px;
+            animation: fadeDown 0.6s ease-out 0.1s both;
+        }
+
+        header h1 span {
+            background: linear-gradient(135deg, var(--aws-orange), var(--aws-orange-light));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .header-sub {
+            font-size: 1.05rem;
+            color: var(--text-secondary);
+            max-width: 600px;
+            margin: 0 auto 8px;
+            animation: fadeDown 0.6s ease-out 0.2s both;
+        }
+
+        .header-info {
+            display: flex;
+            justify-content: center;
+            gap: 32px;
+            flex-wrap: wrap;
+            margin-top: 20px;
+            animation: fadeDown 0.6s ease-out 0.3s both;
+        }
+
+        .header-info-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        .header-info-item strong {
+            color: var(--text-primary);
+        }
+
+        .divider {
+            width: 80px;
+            height: 3px;
+            background: linear-gradient(90deg, var(--aws-orange), transparent);
+            margin: 32px auto;
+            border-radius: 3px;
+        }
+
+        /* ============ STATS ROW ============ */
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 48px;
+        }
+
+        .stat-card {
+            background: var(--aws-card);
+            border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 16px;
+            padding: 24px;
+            text-align: center;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            animation: fadeUp 0.5s ease-out both;
+        }
+
+        .stat-card:nth-child(1) { animation-delay: 0.1s; }
+        .stat-card:nth-child(2) { animation-delay: 0.2s; }
+        .stat-card:nth-child(3) { animation-delay: 0.3s; }
+        .stat-card:nth-child(4) { animation-delay: 0.4s; }
+
+        .stat-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .stat-number {
+            font-family: 'Sora', sans-serif;
+            font-size: 2.2rem;
+            font-weight: 800;
+            margin-bottom: 4px;
+        }
+
+        .stat-number.orange { color: var(--aws-orange); }
+        .stat-number.green { color: var(--s3-color); }
+        .stat-number.blue { color: var(--rds-color); }
+
+        .stat-label {
+            font-size: 0.82rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* ============ SECTION TITLES ============ */
+        .section-title {
+            font-family: 'Sora', sans-serif;
+            font-size: 1.6rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .section-subtitle {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            margin-bottom: 32px;
+        }
+
+        /* ============ SERVICE CARDS ============ */
+        .services-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 24px;
+            margin-bottom: 56px;
+        }
+
+        .service-card {
+            background: var(--aws-card);
+            border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 20px;
+            padding: 32px;
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            animation: fadeUp 0.6s ease-out both;
+        }
+
+        .service-card:nth-child(1) { animation-delay: 0.15s; }
+        .service-card:nth-child(2) { animation-delay: 0.3s; }
+        .service-card:nth-child(3) { animation-delay: 0.45s; }
+
+        .service-card:hover {
+            transform: translateY(-6px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .service-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+        }
+
+        .service-card.s3::before { background: linear-gradient(90deg, var(--s3-color), transparent); }
+        .service-card.ec2::before { background: linear-gradient(90deg, var(--ec2-color), transparent); }
+        .service-card.rds::before { background: linear-gradient(90deg, var(--rds-color), transparent); }
+
+        .service-icon {
+            width: 52px;
+            height: 52px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            font-weight: 800;
+            margin-bottom: 20px;
+        }
+
+        .s3 .service-icon { background: rgba(62,207,142,0.15); color: var(--s3-color); }
+        .ec2 .service-icon { background: rgba(255,153,0,0.15); color: var(--ec2-color); }
+        .rds .service-icon { background: rgba(82,127,255,0.15); color: var(--rds-color); }
+
+        .service-card h3 {
+            font-family: 'Sora', sans-serif;
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .service-card .service-fullname {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            margin-bottom: 16px;
+        }
+
+        .service-card p {
+            font-size: 0.92rem;
+            color: var(--text-secondary);
+            line-height: 1.65;
+            margin-bottom: 20px;
+        }
+
+        .service-saving {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(52,211,153,0.1);
+            border: 1px solid rgba(52,211,153,0.2);
+            padding: 8px 16px;
+            border-radius: 50px;
+            font-size: 0.85rem;
+            color: var(--green-accent);
+            font-weight: 600;
+        }
+
+        .service-analogy {
+            margin-top: 16px;
+            padding: 14px 18px;
+            background: rgba(255,255,255,0.03);
+            border-left: 3px solid;
+            border-radius: 0 10px 10px 0;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            font-style: italic;
+        }
+
+        .s3 .service-analogy { border-color: var(--s3-color); }
+        .ec2 .service-analogy { border-color: var(--ec2-color); }
+        .rds .service-analogy { border-color: var(--rds-color); }
+
+        /* ============ CHART SECTION ============ */
+        .chart-section {
+            background: var(--aws-card);
+            border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 20px;
+            padding: 40px;
+            margin-bottom: 56px;
+            animation: fadeUp 0.6s ease-out 0.2s both;
+        }
+
+        .chart-container {
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            gap: 40px;
+            height: 300px;
+            padding: 20px 0;
+            flex-wrap: wrap;
+        }
+
+        .chart-group {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .chart-bars {
+            display: flex;
+            align-items: flex-end;
+            gap: 8px;
+            height: 220px;
+        }
+
+        .bar {
+            width: 52px;
+            border-radius: 8px 8px 0 0;
+            position: relative;
+            transition: height 1.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+            cursor: pointer;
+        }
+
+        .bar:hover {
+            filter: brightness(1.2);
+        }
+
+        .bar-before {
+            background: linear-gradient(180deg, var(--red-accent), rgba(248,113,113,0.6));
+        }
+
+        .bar-after-s3 { background: linear-gradient(180deg, var(--s3-color), rgba(62,207,142,0.6)); }
+        .bar-after-ec2 { background: linear-gradient(180deg, var(--ec2-color), rgba(255,153,0,0.6)); }
+        .bar-after-rds { background: linear-gradient(180deg, var(--rds-color), rgba(82,127,255,0.6)); }
+
+        .bar-label {
+            position: absolute;
+            top: -28px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 0.8rem;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .chart-group-label {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+
+        .chart-legend {
+            display: flex;
+            justify-content: center;
+            gap: 32px;
+            margin-top: 24px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        .legend-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 4px;
+        }
+
+        .legend-dot.before { background: var(--red-accent); }
+        .legend-dot.after { background: var(--green-accent); }
+
+        /* ============ COMPARISON TABLE ============ */
+        .table-section {
+            margin-bottom: 56px;
+            animation: fadeUp 0.6s ease-out 0.3s both;
+        }
+
+        .comparison-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            background: var(--aws-card);
+            border-radius: 16px;
+            overflow: hidden;
+            border: 1px solid rgba(255,255,255,0.06);
+        }
+
+        .comparison-table thead th {
+            background: var(--aws-navy);
+            padding: 18px 24px;
+            text-align: left;
+            font-family: 'Sora', sans-serif;
+            font-size: 0.82rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-secondary);
+            border-bottom: 2px solid rgba(255,153,0,0.2);
+        }
+
+        .comparison-table tbody td {
+            padding: 18px 24px;
+            font-size: 0.92rem;
+            color: var(--text-secondary);
+            border-bottom: 1px solid rgba(255,255,255,0.04);
+        }
+
+        .comparison-table tbody tr:hover {
+            background: rgba(255,255,255,0.02);
+        }
+
+        .comparison-table tbody td:first-child {
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .comparison-table .saving-badge {
+            background: rgba(52,211,153,0.15);
+            color: var(--green-accent);
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.85rem;
+        }
+
+        /* ============ ARCHITECTURE DIAGRAM ============ */
+        .architecture-section {
+            background: var(--aws-card);
+            border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 20px;
+            padding: 40px;
+            margin-bottom: 56px;
+            text-align: center;
+            animation: fadeUp 0.6s ease-out 0.4s both;
+        }
+
+        .arch-diagram {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 16px;
+            flex-wrap: wrap;
+            margin-top: 32px;
+            padding: 20px;
+        }
+
+        .arch-node {
+            background: var(--aws-navy);
+            border: 2px solid;
+            border-radius: 16px;
+            padding: 24px 20px;
+            min-width: 160px;
+            text-align: center;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .arch-node:hover {
+            transform: scale(1.05);
+        }
+
+        .arch-node.company {
+            border-color: var(--aws-orange);
+            background: rgba(255,153,0,0.08);
+        }
+
+        .arch-node.s3-node { border-color: var(--s3-color); }
+        .arch-node.ec2-node { border-color: var(--ec2-color); }
+        .arch-node.rds-node { border-color: var(--rds-color); }
+        .arch-node.users-node {
+            border-color: #A78BFA;
+            background: rgba(167,139,250,0.08);
+        }
+
+        .arch-node-icon {
+            font-size: 2rem;
+            margin-bottom: 8px;
+        }
+
+        .arch-node-title {
+            font-family: 'Sora', sans-serif;
+            font-weight: 700;
+            font-size: 0.9rem;
+            margin-bottom: 4px;
+        }
+
+        .arch-node-desc {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+        }
+
+        .arch-arrow {
+            font-size: 1.5rem;
+            color: var(--text-secondary);
+            animation: pulse 2s infinite;
+        }
+
+        .aws-cloud-wrapper {
+            border: 2px dashed rgba(255,153,0,0.3);
+            border-radius: 24px;
+            padding: 28px 24px;
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+            justify-content: center;
+            position: relative;
+        }
+
+        .aws-cloud-label {
+            position: absolute;
+            top: -12px;
+            left: 24px;
+            background: var(--aws-card);
+            padding: 0 12px;
+            font-family: 'Sora', sans-serif;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--aws-orange);
+        }
+
+        /* ============ CONCLUSION ============ */
+        .conclusion-section {
+            background: linear-gradient(135deg, rgba(255,153,0,0.08), rgba(82,127,255,0.06));
+            border: 1px solid rgba(255,153,0,0.15);
+            border-radius: 20px;
+            padding: 40px;
+            margin-bottom: 40px;
+            animation: fadeUp 0.6s ease-out 0.5s both;
+        }
+
+        .conclusion-section p {
+            color: var(--text-secondary);
+            line-height: 1.75;
+            font-size: 0.95rem;
+        }
+
+        /* ============ FOOTER ============ */
+        footer {
+            text-align: center;
+            padding: 32px 0 48px;
+            color: var(--text-secondary);
+            font-size: 0.82rem;
+        }
+
+        footer .signature {
+            font-family: 'Sora', sans-serif;
+            font-weight: 700;
+            font-size: 1rem;
+            color: var(--text-primary);
+            margin-bottom: 4px;
+        }
+
+        footer .formation {
+            font-size: 0.85rem;
+            color: var(--aws-orange);
+            margin-bottom: 16px;
+        }
+
+        /* ============ ANIMATIONS ============ */
+        @keyframes fadeDown {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.4; }
+            50% { opacity: 1; }
+        }
+
+        @keyframes growBar {
+            from { height: 0; }
+        }
+
+        /* ============ RESPONSIVE ============ */
+        @media (max-width: 768px) {
+            .services-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .chart-container {
+                gap: 24px;
+            }
+
+            .bar { width: 38px; }
+
+            .arch-diagram {
+                flex-direction: column;
+            }
+
+            .arch-arrow {
+                transform: rotate(90deg);
+            }
+
+            .comparison-table {
+                font-size: 0.8rem;
+            }
+
+            .comparison-table thead th,
+            .comparison-table tbody td {
+                padding: 12px 14px;
+            }
+
+            .chart-section, .architecture-section, .conclusion-section {
+                padding: 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+
+        <!-- HEADER -->
+        <header>
+            <div class="header-badge">Relatório de Implementação AWS</div>
+            <h1>Redução de Custos com <span>Amazon Web Services</span></h1>
+            <p class="header-sub">Proposta de implementação de 3 serviços AWS para a Abstergo Industries com foco em economia imediata e escalabilidade.</p>
+            <div class="header-info">
+                <div class="header-info-item">📅 <strong>20/02/2026</strong></div>
+                <div class="header-info-item">🏢 <strong>Abstergo Industries</strong></div>
+                <div class="header-info-item">👤 <strong>THIAGO FERNANDO</strong></div>
+            </div>
+        </header>
+
+        <div class="divider"></div>
+
+        <!-- STATS ROW -->
+        <div class="stats-row">
+            <div class="stat-card">
+                <div class="stat-number orange">3</div>
+                <div class="stat-label">Serviços AWS</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number green">~50%</div>
+                <div class="stat-label">Economia Média</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number blue">3</div>
+                <div class="stat-label">Etapas de Implementação</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number orange">24/7</div>
+                <div class="stat-label">Disponibilidade</div>
+            </div>
+        </div>
+
+        <!-- SERVICES -->
+        <div class="section-title">Serviços Propostos</div>
+        <p class="section-subtitle">Três ferramentas AWS selecionadas para reduzir custos da Abstergo Industries</p>
+
+        <div class="services-grid">
+            <!-- S3 -->
+            <div class="service-card s3">
+                <div class="service-icon">S3</div>
+                <h3>Amazon S3</h3>
+                <div class="service-fullname">Simple Storage Service</div>
+                <p>Armazenamento de arquivos na nuvem: notas fiscais, laudos de qualidade, registros da ANVISA e relatórios de distribuição. A empresa paga apenas pelo espaço que realmente utiliza, eliminando custos com servidores físicos, manutenção e energia elétrica.</p>
+                <div class="service-saving">📉 Economia de até 60%</div>
+                <div class="service-analogy">💡 Como uma conta de água: você paga só pelo que consome.</div>
+            </div>
+
+            <!-- EC2 -->
+            <div class="service-card ec2">
+                <div class="service-icon">EC2</div>
+                <h3>Amazon EC2</h3>
+                <div class="service-fullname">Elastic Compute Cloud</div>
+                <p>Servidores virtuais sob demanda para rodar sistemas internos como ERP, controle de estoque e gestão de pedidos. Permite ligar e desligar conforme a necessidade, escalando em campanhas sazonais de vacinação e reduzindo na baixa demanda.</p>
+                <div class="service-saving">📉 Economia de até 50%</div>
+                <div class="service-analogy">💡 Como um táxi: você paga só a corrida, não o carro inteiro.</div>
+            </div>
+
+            <!-- RDS -->
+            <div class="service-card rds">
+                <div class="service-icon">RDS</div>
+                <h3>Amazon RDS</h3>
+                <div class="service-fullname">Relational Database Service</div>
+                <p>Banco de dados gerenciado que armazena cadastro de farmácias, controle de lotes com validade, histórico de pedidos e rastreamento. Backups automáticos, atualizações de segurança e escalabilidade sem precisar de um DBA dedicado.</p>
+                <div class="service-saving">📉 Economia de até 40%</div>
+                <div class="service-analogy">💡 Como uma franquia: tudo pronto, você só vende.</div>
+            </div>
+        </div>
+
+        <!-- CHART -->
+        <div class="chart-section">
+            <div class="section-title">Comparativo de Custos</div>
+            <p class="section-subtitle">Estimativa de redução: Antes (servidores próprios) vs Depois (AWS)</p>
+
+            <div class="chart-container" id="chartContainer">
+                <!-- S3 -->
+                <div class="chart-group">
+                    <div class="chart-bars">
+                        <div class="bar bar-before" id="bar-s3-before" style="height: 0px;">
+                            <span class="bar-label" style="color: var(--red-accent);">R$ 10k</span>
+                        </div>
+                        <div class="bar bar-after-s3" id="bar-s3-after" style="height: 0px;">
+                            <span class="bar-label" style="color: var(--s3-color);">R$ 4k</span>
+                        </div>
+                    </div>
+                    <div class="chart-group-label">S3</div>
+                </div>
+                <!-- EC2 -->
+                <div class="chart-group">
+                    <div class="chart-bars">
+                        <div class="bar bar-before" id="bar-ec2-before" style="height: 0px;">
+                            <span class="bar-label" style="color: var(--red-accent);">R$ 15k</span>
+                        </div>
+                        <div class="bar bar-after-ec2" id="bar-ec2-after" style="height: 0px;">
+                            <span class="bar-label" style="color: var(--ec2-color);">R$ 7.5k</span>
+                        </div>
+                    </div>
+                    <div class="chart-group-label">EC2</div>
+                </div>
+                <!-- RDS -->
+                <div class="chart-group">
+                    <div class="chart-bars">
+                        <div class="bar bar-before" id="bar-rds-before" style="height: 0px;">
+                            <span class="bar-label" style="color: var(--red-accent);">R$ 12k</span>
+                        </div>
+                        <div class="bar bar-after-rds" id="bar-rds-after" style="height: 0px;">
+                            <span class="bar-label" style="color: var(--rds-color);">R$ 7.2k</span>
+                        </div>
+                    </div>
+                    <div class="chart-group-label">RDS</div>
+                </div>
+            </div>
+
+            <div class="chart-legend">
+                <div class="legend-item">
+                    <div class="legend-dot before"></div>
+                    Antes (Servidores Próprios)
+                </div>
+                <div class="legend-item">
+                    <div class="legend-dot after"></div>
+                    Depois (AWS)
+                </div>
+            </div>
+        </div>
+
+        <!-- COMPARISON TABLE -->
+        <div class="table-section">
+            <div class="section-title">Tabela Comparativa</div>
+            <p class="section-subtitle">Antes vs Depois — detalhamento por serviço</p>
+
+            <table class="comparison-table">
+                <thead>
+                    <tr>
+                        <th>Aspecto</th>
+                        <th>Antes (Sem AWS)</th>
+                        <th>Depois (Com AWS)</th>
+                        <th>Economia</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>📁 Armazenamento</td>
+                        <td>Servidores físicos locais, backup manual, risco de perda</td>
+                        <td>Amazon S3 — paga só o que usa, backup automático</td>
+                        <td><span class="saving-badge">~60%</span></td>
+                    </tr>
+                    <tr>
+                        <td>🖥️ Servidores</td>
+                        <td>Ligados 24h, mesmo sem demanda, alto custo fixo</td>
+                        <td>Amazon EC2 — liga/desliga sob demanda, escala automática</td>
+                        <td><span class="saving-badge">~50%</span></td>
+                    </tr>
+                    <tr>
+                        <td>🗄️ Banco de Dados</td>
+                        <td>DBA dedicado, licenças caras, backup manual</td>
+                        <td>Amazon RDS — gerenciado, backup automático, sem DBA</td>
+                        <td><span class="saving-badge">~40%</span></td>
+                    </tr>
+                    <tr>
+                        <td>💰 Custo Mensal Estimado</td>
+                        <td><strong>~R$ 37.000</strong></td>
+                        <td><strong>~R$ 18.700</strong></td>
+                        <td><span class="saving-badge">~R$ 18.3k/mês</span></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- ARCHITECTURE -->
+        <div class="architecture-section">
+            <div class="section-title">Arquitetura Proposta</div>
+            <p class="section-subtitle">Como os serviços se conectam dentro da Abstergo Industries</p>
+
+            <div class="arch-diagram">
+                <div class="arch-node users-node">
+                    <div class="arch-node-icon">🏥</div>
+                    <div class="arch-node-title">Farmácias Parceiras</div>
+                    <div class="arch-node-desc">Clientes finais</div>
+                </div>
+
+                <div class="arch-arrow">→</div>
+
+                <div class="arch-node company">
+                    <div class="arch-node-icon">🏭</div>
+                    <div class="arch-node-title">Abstergo Industries</div>
+                    <div class="arch-node-desc">Distribuidora Farmacêutica</div>
+                </div>
+
+                <div class="arch-arrow">→</div>
+
+                <div class="aws-cloud-wrapper">
+                    <div class="aws-cloud-label">☁ AWS Cloud</div>
+                    <div class="arch-node s3-node">
+                        <div class="arch-node-icon">📁</div>
+                        <div class="arch-node-title">Amazon S3</div>
+                        <div class="arch-node-desc">Documentos e Laudos</div>
+                    </div>
+                    <div class="arch-node ec2-node">
+                        <div class="arch-node-icon">🖥️</div>
+                        <div class="arch-node-title">Amazon EC2</div>
+                        <div class="arch-node-desc">Sistemas e ERP</div>
+                    </div>
+                    <div class="arch-node rds-node">
+                        <div class="arch-node-icon">🗄️</div>
+                        <div class="arch-node-title">Amazon RDS</div>
+                        <div class="arch-node-desc">Banco de Dados</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- CONCLUSION -->
+        <div class="conclusion-section">
+            <div class="section-title">Conclusão</div>
+            <p style="margin-top: 16px;">
+                A implementação dos três serviços AWS na Abstergo Industries tem como resultado esperado a <strong style="color: var(--green-accent);">redução significativa de custos operacionais</strong> com infraestrutura de TI, eliminação de gastos com servidores físicos e aumento da segurança dos dados. Com o Amazon S3, a empresa economiza até 60% em armazenamento. Com o Amazon EC2, reduz até 50% em servidores. E com o Amazon RDS, elimina até 40% dos custos com manutenção de banco de dados. Juntas, essas três ferramentas transformam <strong style="color: var(--aws-orange);">gastos fixos elevados em custos variáveis sob demanda</strong>, aumentando a eficiência e a produtividade da empresa. Recomenda-se a continuidade da utilização das ferramentas implementadas e a busca por novas tecnologias que possam melhorar ainda mais os processos da empresa.
+            </p>
+        </div>
+
+        <!-- FOOTER -->
+        <footer>
+            <div class="signature">THIAGO FERNANDO</div>
+            <div class="formation">Graduando em Engenharia de Computação — 5º Semestre</div>
+            <p>Relatório de Implementação de Serviços AWS — Abstergo Industries © 2026</p>
+        </footer>
+
+    </div>
+
+    <script>
+        // Animate bars on scroll
+        const observerOptions = {
+            threshold: 0.3
+        };
+
+        const chartObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    // S3 bars
+                    document.getElementById('bar-s3-before').style.height = '200px';
+                    document.getElementById('bar-s3-after').style.height = '80px';
+                    // EC2 bars
+                    document.getElementById('bar-ec2-before').style.height = '200px';
+                    document.getElementById('bar-ec2-after').style.height = '100px';
+                    // RDS bars
+                    document.getElementById('bar-rds-before').style.height = '200px';
+                    document.getElementById('bar-rds-after').style.height = '120px';
+                    chartObserver.unobserve(entry.target);
+                }
+            });
+        }, observerOptions);
+
+        chartObserver.observe(document.getElementById('chartContainer'));
+    </script>
+
+</body>
+</html>

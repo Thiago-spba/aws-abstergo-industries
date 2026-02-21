@@ -1,0 +1,71 @@
+============================================================
+  PASSO A PASSO - SUBIR PROJETO NO GITHUB
+  Projeto: AWS Abstergo Industries
+  Usuário: Thiago-spba
+============================================================
+
+ANTES DE TUDO:
+1. Baixe os 3 arquivos do chat (README.md, RELATORIO_IMPLEMENTACAO_AWS.md, dashboard-abstergo-aws.html)
+2. Crie uma pasta na Área de Trabalho chamada: aws-abstergo-industries
+3. Mova os 3 arquivos pra dentro dessa pasta
+
+============================================================
+CRIAR O REPOSITÓRIO NO GITHUB (fazer pelo navegador):
+============================================================
+
+1. Acesse: https://github.com/new
+2. Em "Repository name" coloque: aws-abstergo-industries
+3. Em "Description" coloque: Relatório de Implementação de Serviços AWS - Abstergo Industries | Bootcamp DIO
+4. Marque: Public
+5. NAO marque "Add a README file" (já temos o nosso)
+6. Clique em "Create repository"
+
+============================================================
+COMANDOS NO POWERSHELL (copie e cole um por vez):
+============================================================
+
+COMANDO 1 - Entrar na pasta do projeto:
+
+cd ~/Desktop/aws-abstergo-industries
+
+
+COMANDO 2 - Iniciar o Git:
+
+git init
+
+
+COMANDO 3 - Adicionar todos os arquivos:
+
+git add .
+
+
+COMANDO 4 - Fazer o commit:
+
+git commit -m "📄 Relatório de Implementação de Serviços AWS - Abstergo Industries"
+
+
+COMANDO 5 - Criar a branch principal:
+
+git branch -M main
+
+
+COMANDO 6 - Conectar com o GitHub:
+
+git remote add origin https://github.com/Thiago-spba/aws-abstergo-industries.git
+
+
+COMANDO 7 - Enviar pro GitHub:
+
+git push -u origin main
+
+
+============================================================
+PRONTO! Acesse para conferir:
+https://github.com/Thiago-spba/aws-abstergo-industries
+============================================================
+
+SE DER ERRO:
+- "fatal: not a git repository" = Você não está na pasta certa. Confira o COMANDO 1.
+- "remote origin already exists" = Já conectou. Pule para o COMANDO 7.
+- Pedir login = O GitHub vai abrir uma janela no navegador pra você autorizar. Autorize e volte.
+============================================================
